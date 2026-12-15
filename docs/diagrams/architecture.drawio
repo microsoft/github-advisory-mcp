@@ -1,0 +1,85 @@
+<mxfile>
+  <diagram id="github-advisory-mcp-arch" name="Architecture">
+    <mxGraphModel dx="1280" dy="560" grid="0" page="1" pageWidth="1280" pageHeight="560" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Microsoft GitHub Advisory MCP Server — Architecture" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="30" y="14" width="760" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Two-tier design: MCP Server (stdio / Streamable HTTP) → Local Express REST API → LocalRepositoryDataSource (+ optional Hybrid Semantic Search)" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="30" y="44" width="960" height="22" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="client_stdio" value="&lt;b&gt;VS Code / Copilot / Agents&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:11px&quot;&gt;stdio transport (.vscode/mcp.json)&lt;br&gt;node dist/index.js&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontSize=13;fontColor=#1E3A8A;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="147" width="210" height="92" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="client_http" value="&lt;b&gt;HTTP / Remote Clients&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:11px&quot;&gt;Streamable HTTP / SSE&lt;br&gt;POST /mcp · GET /health&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontSize=13;fontColor=#1E3A8A;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="295" width="210" height="92" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="host" value="github-advisory-mcp (Local Node.js Process)" style="swimlane;startSize=30;fillColor=#F9FAFB;strokeColor=#9CA3AF;strokeWidth=1.5;fontStyle=1;fontSize=13;fontColor=#374151;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="315" y="82" width="610" height="448" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="mcp_server" value="&lt;b&gt;Tier 1: MCP Server&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#374151&quot; style=&quot;font-size:11px&quot;&gt;src/index.ts (stdio) | src/http-server.ts (:18006)&lt;/font&gt;&lt;hr style=&quot;border:0;border-top:1px solid #93C5FD;margin:6px 10px;&quot;/&gt;&lt;font style=&quot;font-size:12px&quot;&gt;• &lt;b&gt;list_advisories&lt;/b&gt; &amp;amp; &lt;b&gt;get_advisory&lt;/b&gt;&lt;br&gt;• &lt;b&gt;semantic_search&lt;/b&gt; &lt;i&gt;(optional)&lt;/i&gt;&lt;br&gt;• Zod schema validation (src/tools/)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontSize=13;fontColor=#1E3A8A;arcSize=10;spacing=8;" vertex="1" parent="host">
+          <mxGeometry x="24" y="52" width="248" height="168" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rest_api" value="&lt;b&gt;Tier 2: Local Express REST API&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#374151&quot; style=&quot;font-size:11px&quot;&gt;127.0.0.1:18005 (src/local-server.ts)&lt;/font&gt;&lt;hr style=&quot;border:0;border-top:1px solid #86EFAC;margin:6px 10px;&quot;/&gt;&lt;font style=&quot;font-size:11.5px&quot;&gt;GET /health · GET /advisories&lt;br&gt;GET /advisories/:ghsa_id&lt;br&gt;GET /search?q=&amp;lt;query&amp;gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontSize=13;fontColor=#14532D;arcSize=10;spacing=8;" vertex="1" parent="host">
+          <mxGeometry x="24" y="280" width="248" height="142" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="semantic" value="&lt;b&gt;Hybrid Semantic Search&lt;/b&gt; &lt;i&gt;(optional)&lt;/i&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:11px&quot;&gt;src/semantic/ (lazy-loaded)&lt;/font&gt;&lt;hr style=&quot;border:0;border-top:1px solid #D8B4FE;margin:6px 10px;&quot;/&gt;&lt;font style=&quot;font-size:11.5px&quot;&gt;MiniLM ONNX embeddings + BM25&lt;br&gt;Local index: .semantic-index/&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;dashed=1;dashPattern=6 4;fontSize=13;fontColor=#4C1D95;arcSize=10;spacing=8;" vertex="1" parent="host">
+          <mxGeometry x="358" y="60" width="228" height="152" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="datasource" value="&lt;b&gt;LocalRepositoryDataSource&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:11px&quot;&gt;src/datasources/local-repository.ts&lt;/font&gt;&lt;hr style=&quot;border:0;border-top:1px solid #FCD34D;margin:6px 10px;&quot;/&gt;&lt;font style=&quot;font-size:11.5px&quot;&gt;In-memory index &amp;amp; filtering:&lt;br&gt;ecosystem, CWE, severity, dates&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=13;fontColor=#78350F;arcSize=10;spacing=8;" vertex="1" parent="host">
+          <mxGeometry x="358" y="280" width="228" height="142" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="upstream_gh" value="&lt;b&gt;GitHub Advisory Database&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot; style=&quot;font-size:11px&quot;&gt;github/advisory-database&lt;br&gt;Auto-clone on 1st call · git pull on start&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#4B5563;strokeWidth=1.5;fontSize=13;fontColor=#1F2937;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="142" width="220" height="92" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="local_db" value="&lt;b&gt;Local Advisory DB&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#78350F&quot; style=&quot;font-size:11px&quot;&gt;external/advisory-database/&lt;br&gt;~370K JSON files&lt;br&gt;(~35K reviewed served)&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FFE6CC;strokeColor=#D79B00;gradientColor=#FFD9A6;strokeWidth=2;fontSize=13;fontColor=#78350F;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="352" width="200" height="148" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_stdio" value="stdio" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#FFFFFF;strokeWidth=2;strokeColor=#2563EB;fontColor=#1E3A8A;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="client_stdio" target="mcp_server">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_http" value="HTTP :18006" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#FFFFFF;strokeWidth=2;strokeColor=#2563EB;fontColor=#1E3A8A;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.78;entryDx=0;entryDy=0;" edge="1" parent="1" source="client_http" target="mcp_server">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_tier" value="internal HTTP :18005" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#F9FAFB;strokeWidth=2.5;strokeColor=#16A34A;fontColor=#14532D;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="host" source="mcp_server" target="rest_api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_sem" value="optional" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#F9FAFB;strokeWidth=1.8;strokeColor=#7C3AED;fontColor=#4C1D95;fontSize=11;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="host" source="mcp_server" target="semantic">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_query" value="query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#F9FAFB;strokeWidth=2.5;strokeColor=#D97706;fontColor=#78350F;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="host" source="rest_api" target="datasource">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_reads" value="reads JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#FFFFFF;strokeWidth=2.5;strokeColor=#D97706;fontColor=#78350F;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.55;entryDx=0;entryDy=0;" edge="1" parent="1" source="datasource" target="local_db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_clone" value="git clone / pull" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#FFFFFF;strokeWidth=1.8;strokeColor=#4B5563;fontColor=#374151;fontSize=11;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="upstream_gh" target="local_db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_idx" value="indexes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=#F9FAFB;strokeWidth=1.5;strokeColor=#7C3AED;fontColor=#4C1D95;fontSize=11;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="host" source="semantic" target="datasource">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -10,6 +10,10 @@ An MCP server that serves GitHub Security Advisories from a local clone of
 `github/advisory-database`. Two-tier design: **MCP server (stdio or HTTP) → local
 Express REST API → `LocalRepositoryDataSource`** (reads advisory JSON from disk).
 
+![Microsoft GitHub Advisory MCP Server Architecture](docs/diagrams/architecture.png)
+
+*Editable source: [docs/diagrams/architecture.drawio](docs/diagrams/architecture.drawio) ([SVG](docs/diagrams/architecture.svg)).*
+
 Core MCP tools: `list_advisories`, `get_advisory` (full parameters in the README).
 
 ## Prerequisites
@@ -76,6 +80,7 @@ ADVISORY_REPO_PATH=./external/advisory-database node dist/http-server.js
 | `src/server.ts` | shared MCP tool registration |
 | `src/datasources/local-repository.ts` | advisory indexing + filters |
 | `src/tools/` | MCP tool schemas/handlers |
+| `docs/diagrams/` | Architecture diagram source (`.drawio`) and rendered `.png`/`.svg` |
 | `test/{unit,e2e,integration}/` | test suites |
 
 ## Conventions

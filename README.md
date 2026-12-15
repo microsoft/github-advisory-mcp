@@ -4,28 +4,9 @@ MCP server for querying GitHub Security Advisories from a local cloned advisory 
 
 ## Architecture
 
-**Two-Tier Design:**
-```
-┌─────────────────────────────────────┐
-│ MCP Server (stdio or HTTP)          │  Port: 18006 (HTTP mode)
-│  - list_advisories tool             │
-│  - get_advisory tool                │
-└──────────┬──────────────────────────┘
-           │ calls internally
-┌──────────▼──────────────────────────┐
-│ Local Express REST API              │  Port: 18005
-│  GET /health                        │
-│  GET /advisories                    │
-│  GET /advisories/:ghsa_id           │
-│  GET /search?q=<query>              │
-└──────────┬──────────────────────────┘
-           │ reads from
-┌──────────▼──────────────────────────┐
-│ LocalRepositoryDataSource           │
-│  Reads JSON files from:             │
-│  external/advisory-database/        │
-└─────────────────────────────────────┘
-```
+![Microsoft GitHub Advisory MCP Server Architecture](docs/diagrams/architecture.png)
+
+*Editable source: [docs/diagrams/architecture.drawio](docs/diagrams/architecture.drawio) ([SVG](docs/diagrams/architecture.svg)).*
 
 ## Quick Start (VS Code + GitHub Copilot)
 
