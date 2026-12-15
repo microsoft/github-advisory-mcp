@@ -61,7 +61,7 @@
   },
   "devDependencies": {
     "@ai-sdk/azure": "^4.0.68",
-    "@azure/identity": "^4.13.2",
+    "@azure/identity": "^4.14.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^26.5.1",
